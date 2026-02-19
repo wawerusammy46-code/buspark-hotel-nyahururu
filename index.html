@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BUSPARK POS | SECURE ACCESS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --primary: #064e3b; 
+            --accent: #d97706; 
+            --glass: rgba(255, 255, 255, 0.15);
+            --card-glass: rgba(255, 255, 255, 0.6);
+            --text-dark: #0f172a;
+        }
+
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), 
+                        url('https://images.pexels.com/photos/106343/pexels-photo-106343.jpeg');
+            background-size: cover; background-position: center; background-attachment: fixed;
+            margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh;
+            color: var(--text-dark); overflow-x: hidden;
+        }
+
+        /* GLASS CARD ANIMATION */
+        .app-card { 
+            background: var(--card-glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            width: 90%; max-width: 420px; border-radius: 40px; padding: 40px; 
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            animation: slideUp 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* INPUT STYLING */
+        input, select { 
+            width: 100%; padding: 16px; border: 1px solid rgba(0,0,0,0.1); border-radius: 18px; 
+            margin-top: 12px; box-sizing: border-box; font-family: inherit; font-weight: 600;
+            background: rgba(255, 255, 255, 0.4); transition: 0.3s;
+        }
+        input:focus { outline: none; background: white; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(6, 78, 59, 0.1); }
+
+        /* BUTTONS */
+        .btn-live { 
+            background: var(--primary); color: white; border: none; padding: 18px; border-radius: 20px; 
+            width: 100%; font-weight: 800; cursor: pointer; transition: 0.3s;
+            text-transform: uppercase; letter-spacing: 1px; margin-top: 20px;
+        }
+        .btn-live:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.2); filter: brightness(1.1); }
+        .btn-gold { background: var(--accent); }
+        .btn-logout { background: #334155; padding: 8px 15px; font-size: 11px; width: auto; margin: 0; }
+
+        /* GOOGLE ICON ONLY */
+        .google-icon-wrapper {
+            margin-top: 25px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+        }
+        .google-circle {
+            width: 55px; height: 55px; background: white; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: 0.3s;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        .google-circle:hover { transform: scale(1.1) rotate(10deg); box-shadow: 0 8px 25px rgba(0,0,0,0.2); }
+
+        /* UTILS */
+        .hidden { display: none !important; }
+        .dev-credit { margin-top: 30px; font-size: 10px; color: #1e293b; text-align: center; font-weight: 700; opacity: 0.7; }
+        
+        /* DASHBOARD SPECIFIC STYLES (From your previous code) */
+        .rev-box { background: var(--primary); color: white; padding: 25px; border-radius: 24px; text-align: center; margin: 20px 0; }
+        .section-label { font-weight: 800; font-size: 11px; color: #475569; display: block; margin-top: 20px; text-transform: uppercase; }
+        .mgmt-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid rgba(0,0,0,0.05); }
+        .receipt-area { background: #fff; padding: 20px; border-radius: 12px; font-family: 'Courier New', monospace; border: 2px dashed #ccc; }
+    </style>
+</head>
+<body>
+
+    <div id="authScreen" class="app-card">
+        <div style="text-align: center;">
+            <div style="width: 65px; height: 65px; background: var(--primary); border-radius: 20px; margin: 0 auto; display: flex; align-items: center; justify-content: center; color: white; font-size: 30px; font-weight: 800;">B</div>
+            <h2 id="authTitle" style="margin: 15px 0 5px 0; font-weight: 800; letter-spacing: -1px;">SYSTEM ACCESS</h2>
+            <p id="authSubtitle" style="margin: 0; font-size: 13px; opacity: 0.7;">Secure login for Buspark Hotel POS</p>
+        </div>
+
+        <div style="margin-top: 25px;">
+            <input type="email" id="email" placeholder="Email Address">
+            <input type="password" id="password" placeholder="Password">
+            
+            <button class="btn-live" id="loginBtn">SIGN IN</button>
+            <button class="btn-live btn-gold hidden" id="signupBtn">CREATE ACCOUNT</button>
+
+            <div class="google-icon-wrapper">
+                <span style="font-size: 11px; font-weight: 800; opacity: 0.5;">OR CONTINUE WITH</span>
+                <div class="google-circle" id="googleBtn">
+                    <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="28">
+                </div>
+            </div>
+
+            <p style="text-align: center; margin-top: 25px; font-size: 13px; font-weight: 600;">
+                <span id="toggleText">New manager?</span> 
+                <a href="#" id="toggleAuth" style="color: var(--primary); text-decoration: none; font-weight: 800;">Create Account</a>
+            </p>
+        </div>
+        <div class="dev-credit">©
+munyutu • 0792264119</div>
+    </div>
+
+    <div id="lockScreen" class="app-card hidden" style="text-align: center;">
+
+        <div style="margin-bottom: 20px;">
+            <div style="width: 70px; height: 70px; background: var(--primary); border-radius: 24px; margin: 0 auto; display: flex; align-items: center; justify-content: center; color: white; font-size: 35px; box-shadow: 0 15px 25px rgba(0,0,0,0.3);">G</div>
+            <h2 style="margin-top: 15px; letter-spacing: -1px; font-weight: 800;">BUSPARK HOTEL <span style="color:var(--accent)">POS</span></h2>
+            <p style="color: #1e293b; font-size: 13px;">NYAHURURU MAIN STAGE</p>
+        </div>
+        <input type="password" id="sysPass" placeholder="ENTER PIN" style="text-align:center; font-size: 20px; letter-spacing: 6px;">
+        <button class="btn-live" id="unlockBtn">ENTER SYSTEM</button>
+        <div class="dev-credit">&copy; Munyutu 0792264119</div>
+    </div>
+
+    <div id="userDash" class="app-card hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <button class="btn-live btn-logout" id="logoutBtn">LOGOUT</button>
+            <div class="close-circle" id="adminTrigger">⚙️</div>
+        </div>
+        
+        <h2 style="margin: 15px 0 0 0; font-weight: 800;">Service Desk</h2>
+
+        <label class="section-label">Find Item</label>
+        <input type="text" id="waiterSearch" placeholder="🔍 Search menu...">
+        <select id="menuSelect"></select>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div>
+                <label class="section-label">Server</label>
+                <select id="waiterSelect"></select>
+            </div>
+            <div>
+                <label class="section-label">Table / Client</label>
+                <input type="text" id="custName" placeholder="T-5" style="margin-top:8px;">
+            </div>
+        </div>
+
+        <button class="btn-live" id="submitOrderBtn">GENERATE BILL</button>
+        
+        <div id="receiptContainer" class="hidden">
+            <div id="receiptView" class="receipt-area"></div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <button class="btn-live" style="background:#0f172a;" onclick="window.print()">PRINT</button>
+                <button class="btn-live btn-gold" id="nextBillBtn">NEXT</button>
+            </div>
+        </div>
+        <div class="dev-credit">&copy; Munyutu 0792264119</div>
+    </div>
+
+    <div id="adminDash" class="app-card hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3 style="margin:0; font-weight: 800;">Manager Overview</h3>
+            <div class="close-circle" id="closeAdminBtn">&times;</div>
+        </div>
+
+        <div class="rev-box">
+            <button style="position:absolute; top:15px; right:15px; background:none; border:none; color:white; opacity:0.5; cursor:pointer;" id="resetDayBtn">🔄</button>
+            <small style="opacity: 0.8; font-weight: 600;">TOTAL PAID SALES</small>
+            <div id="revTotal" style="font-size:38px; font-weight:800; margin: 5px 0;">Ksh 0</div>
+            
+            <div style="display:flex; justify-content: space-around; margin-top: 15px; background: rgba(255,255,255,0.1); border-radius: 15px; padding: 10px;">
+                <div><small style="display:block; font-size:9px;">PENDING</small><b id="pendingCount">0</b></div>
+                <div style="border-left: 1px solid rgba(255,255,255,0.2); padding-left: 15px;">
+                    <small style="display:block; font-size:9px;">VALUE</small><b id="pendingRev">Ksh 0</b>
+                </div>
+            </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <button class="btn-live" style="font-size: 11px; background:#1e293b;" id="historyBtn">RECORDS</button>
+            <button class="btn-live btn-gold" style="font-size: 11px;" id="tallyBtn">STOCK TALLY</button>
+        </div>
+
+        <label class="section-label">Find Pending Order</label>
+        <input type="text" id="adminOrderSearch" placeholder="🔍 Search Order ID, Table or Item..." style="background: rgba(255,255,255,0.6); border: 1px solid var(--primary);">
+        
+        <div id="queue" style="margin-top:10px;"></div>
+
+        <div style="background: rgba(255,255,255,0.2); padding:20px; border-radius:24px; margin-top: 20px; border: 1px solid rgba(255,255,255,0.3);">
+            <label class="section-label" style="margin-top:0;">Inventory & Servers</label>
+            <div style="display:flex; gap:8px; margin-bottom: 10px;">
+                <input type="text" id="newItemName" placeholder="Food Item">
+                <input type="number" id="newItemPrice" placeholder="Ksh" style="width:100px;">
+                <button class="btn-live" style="margin:8px 0 0 0; padding:10px; width:60px;" id="addItemBtn">+</button>
+            </div>
+            <div style="display:flex; gap:8px;">
+                <input type="text" id="newWaiterName" placeholder="Waiter Name">
+                <button class="btn-live btn-gold" style="margin:8px 0 0 0; padding:10px; width:60px;" id="addWaiterBtn">+</button>
+            </div>
+            
+            <label class="section-label">Manage Inventory List</label>
+            <input type="text" id="mgmtSearch" placeholder="🔍 Filter inventory..." style="margin-bottom: 10px;">
+            <div id="mgmtList" style="max-height: 150px; overflow-y: auto;"></div>
+        </div>
+        <div class="dev-credit">&copy; Munyutu 0792264119</div>
+    </div>
+
+    <div id="historyPop" class="app-card hidden" style="position:fixed; z-index:1000; height:80vh; width:90%">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <b id="historyTitle" style="font-size: 18px;">Records</b>
+            <div class="close-circle" id="closeHistoryBtn">&times;</div>
+        </div>
+        <div id="historyList" style="margin-top:15px;"></div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { 
+  getAuth, 
+  signInWithEmailAndPassword, 
+  createUserWithEmailAndPassword,
+  GoogleAuthProvider,
+  signInWithPopup
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+
+   
+ 
+
+        
+
+        // 1. YOUR FIREBASE CONFIGURATION
+        const firebaseConfig = {
+            apiKey: "AIzaSyCW6PaZmaPAnL2TD939uO4yg_NFnKGaMus", 
+            authDomain: "buspark-hotel-nyahururu.firebaseapp.com",
+            projectId: "buspark-hotel-nyahururu",
+            storageBucket: "buspark-hotel-nyahururu.firebasestorage.app",
+            messagingSenderId: "1025616748705",
+            appId: "1:1025616748705:web:02f9839b2de53ce7e050e0"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+// 🔵 GOOGLE LOGIN
+const provider = new GoogleAuthProvider();
+
+document.getElementById('googleBtn').onclick = async () => {
+    try {
+        await signInWithPopup(auth, provider);
+
+        document.getElementById('authScreen').classList.add('hidden');
+        document.getElementById('lockScreen').classList.remove('hidden');
+
+    } catch (error) {
+        alert(error.message);
+    }
+};
+
+        const docRef = doc(db, "pos_system", "gladmore_v9");
+
+        const PIN = "0792264119";
+        let localDb = { menu: [], waiters: [], pending: [], sold: [] };
+
+        // 2. REAL-TIME DATA SYNC
+        onSnapshot(docRef, (snap) => {
+            if (snap.exists()) {
+                localDb = snap.data();
+                refreshUI();
+                renderAdmin();
+            } else {
+                // Initial creation if DB is empty
+                save();
+            }
+        });
+
+        async function save() {
+            await setDoc(docRef, localDb);
+        }
+
+        // 3. UI RENDERING LOGIC
+        function refreshUI() {
+            const q = document.getElementById('waiterSearch').value.toLowerCase();
+            const mq = document.getElementById('mgmtSearch').value.toLowerCase();
+
+            // Menu Select
+            document.getElementById('menuSelect').innerHTML = localDb.menu
+                .filter(i => i.n.toLowerCase().includes(q))
+                .map(i => `<option value="${i.p}">${i.n} - Ksh ${i.p}</option>`).join('');
+
+            // Waiter Select
+            document.getElementById('waiterSelect').innerHTML = localDb.waiters
+                .map(i => `<option value="${i}">${i}</option>`).join('');
+
+            // Management List
+            let mgmtHtml = `<p style="font-size:10px; color:var(--accent); font-weight:800; margin-top:10px;">MENU ITEMS</p>`;
+            mgmtHtml += localDb.menu.filter(i => i.n.toLowerCase().includes(mq)).map(item => `
+                <div class="mgmt-item">
+                    <span>${item.n}</span>
+                    <b>Ksh ${item.p} <span style="color:red; cursor:pointer; margin-left:10px;" class="del-item" data-name="${item.n}">×</span></b>
+                </div>`).join('');
+            
+            mgmtHtml += `<p style="font-size:10px; color:var(--accent); font-weight:800; margin-top:15px;">SERVERS</p>`;
+            mgmtHtml += localDb.waiters.filter(w => w.toLowerCase().includes(mq)).map(w => `
+                <div class="mgmt-item">
+                    <span>${w}</span>
+                    <b style="color:red; cursor:pointer;" class="del-waiter" data-name="${w}">×</b>
+                </div>`).join('');
+            
+            document.getElementById('mgmtList').innerHTML = mgmtHtml;
+            attachDeleteListeners();
+        }
+
+        function renderAdmin() {
+            const sq = document.getElementById('adminOrderSearch').value.toLowerCase();
+            const filtered = localDb.pending.filter(o => 
+                o.orderId.toString().includes(sq) || o.customer.toLowerCase().includes(sq) || o.item.toLowerCase().includes(sq)
+            );
+
+            document.getElementById('queue').innerHTML = filtered.map(o => `
+                <div class="pending-card">
+                    <div style="display:flex; justify-content:space-between; align-items:start;">
+                        <div>
+                            <b style="font-size:16px;">${o.item}</b><br>
+                            <small>ID: #${o.orderId} | Table: ${o.customer}</small>
+                        </div>
+                        <div style="text-align:right">
+                            <b style="color:var(--primary)">Ksh ${o.price}</b><br>
+                            <span style="font-size:10px; background:#fef3c7; color:#92400e; padding:2px 8px; border-radius:10px;">🕒 ${o.time}</span>
+                        </div>
+                    </div>
+                    <button class="btn-live approve-btn" style="margin-top:10px; padding:10px; font-size:11px; background:var(--success);" data-id="${o.id}" data-price="${o.price}">COLLECT CASH & CLEAR</button>
+                </div>
+            `).join('') || "<p style='text-align:center; opacity:0.6'>No pending orders.</p>";
+
+            const totalSold = localDb.sold.reduce((s,i) => s + i.price, 0);
+            const totalPending = localDb.pending.reduce((s,i) => s + i.price, 0);
+            
+            document.getElementById('revTotal').innerText = `Ksh ${totalSold}`;
+            document.getElementById('pendingRev').innerText = `Ksh ${totalPending}`;
+            document.getElementById('pendingCount').innerText = localDb.pending.length;
+            attachApproveListeners();
+        }
+
+        // 4. EVENT ATTACHMENTS (Since it's a Module)
+     const signupBtn = document.getElementById('signupBtn');
+const loginBtn = document.getElementById('loginBtn');
+const toggleAuth = document.getElementById('toggleAuth');
+const toggleText = document.getElementById('toggleText');
+
+toggleAuth.onclick = (e) => {
+    e.preventDefault();
+
+    signupBtn.classList.toggle('hidden');
+    loginBtn.classList.toggle('hidden');
+
+    if (signupBtn.classList.contains('hidden')) {
+        toggleText.innerText = "New manager?";
+        toggleAuth.innerText = "Create Account";
+    } else {
+        toggleText.innerText = "Already have account?";
+        toggleAuth.innerText = "Sign In";
+    }
+};
+
+
+
+document.getElementById('loginBtn').onclick = async () => {
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value.trim();
+
+    if (!email || !password) {
+        alert("Enter email and password");
+        return;
+    }
+
+    try {
+        await signInWithEmailAndPassword(auth, email, password);
+
+        document.getElementById('authScreen').classList.add('hidden');
+        document.getElementById('lockScreen').classList.remove('hidden');
+
+    } catch (error) {
+        alert(error.message);
+    }
+};
+
+
+
+
+// 👇 THIS MUST STAY BELOW IT
+ 
+
+        document.getElementById('unlockBtn').onclick = () => {
+
+            if(document.getElementById('sysPass').value === PIN) {
+                document.getElementById('lockScreen').classList.add('hidden');
+                document.getElementById('userDash').classList.remove('hidden');
+            } else alert("WRONG PIN");
+        }; 
+
+document.getElementById('signupBtn').onclick = async () => {
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value.trim();
+
+    if (!email || !password) {
+        alert("Enter email and password");
+        return;
+    }
+
+    try {
+        await createUserWithEmailAndPassword(auth, email, password);
+
+        alert("Account created successfully!");
+
+        document.getElementById('authScreen').classList.add('hidden');
+        document.getElementById('lockScreen').classList.remove('hidden');
+
+    } catch (error) {
+        alert(error.message);
+    }
+};
+
+        document.getElementById('logoutBtn').onclick = () => location.reload();
+
+        document.getElementById('submitOrderBtn').onclick = async () => {
+            const m = document.getElementById('menuSelect');
+            if(!m.value) return;
+            const name = m.options[m.selectedIndex].text.split(" - ")[0];
+            const price = parseInt(m.value);
+            const order = {
+                id: Date.now(),
+                orderId: Math.floor(1000 + Math.random() * 9000),
+                waiter: document.getElementById('waiterSelect').value,
+                item: name, price,
+                customer: document.getElementById('custName').value || "Walk-in",
+                time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+            };
+            localDb.pending.push(order);
+            await save();
+            
+            document.getElementById('receiptContainer').classList.remove('hidden');
+            document.getElementById('receiptView').innerHTML = `
+                <center><h2 style="margin:0">GLADMORE EXE</h2><p style="font-size:11px">OFFICIAL BILL</p></center>
+                <hr><p><b>Order:</b> #${order.orderId}<br><b>Table:</b> ${order.customer}<br><b>Time:</b> ${order.time}</p>
+                <p><b>Item:</b> ${name}</p><hr>
+                <h2 style="text-align:right; margin:0">Total: Ksh ${price}</h2>
+            `;
+        };
+
+        document.getElementById('addItemBtn').onclick = async () => {
+            const n = document.getElementById('newItemName').value;
+            const p = document.getElementById('newItemPrice').value;
+            if(n && p) {
+                localDb.menu.push({n, p: parseInt(p)});
+                await save();
+                document.getElementById('newItemName').value = "";
+                document.getElementById('newItemPrice').value = "";
+            }
+        };
+
+        document.getElementById('addWaiterBtn').onclick = async () => {
+            const w = document.getElementById('newWaiterName').value;
+            if(w) { localDb.waiters.push(w); await save(); document.getElementById('newWaiterName').value = ""; }
+        };
+
+        document.getElementById('adminTrigger').onclick = () => {
+            if(prompt("Admin PIN") === PIN) {
+                document.getElementById('userDash').classList.add('hidden');
+                document.getElementById('adminDash').classList.remove('hidden');
+            }
+        };
+
+        document.getElementById('closeAdminBtn').onclick = () => {
+            document.getElementById('adminDash').classList.add('hidden');
+            document.getElementById('userDash').classList.remove('hidden');
+        };
+
+        document.getElementById('nextBillBtn').onclick = () => {
+            document.getElementById('receiptContainer').classList.add('hidden');
+            document.getElementById('custName').value = "";
+        };
+
+        document.getElementById('resetDayBtn').onclick = async () => {
+            if(confirm("Clear today's records?")) {
+                localDb.sold = []; localDb.pending = [];
+                await save();
+            }
+        };
+
+        // History Functions
+        document.getElementById('historyBtn').onclick = () => {
+            document.getElementById('historyTitle').innerText = "Sales History";
+            document.getElementById('historyPop').classList.remove('hidden');
+            document.getElementById('historyList').innerHTML = localDb.sold.map(i => `
+                <div style="padding:12px; border-bottom:1px solid rgba(0,0,0,0.05);">
+                    <div style="display:flex; justify-content:space-between"><b>#${i.orderId} - ${i.item}</b> <b>Ksh ${i.price}</b></div>
+                    <small>${i.date} | Server: ${i.waiter}</small>
+                </div>`).reverse().join('') || "No records.";
+        };
+
+        document.getElementById('tallyBtn').onclick = () => {
+            const tally = {};
+            localDb.sold.forEach(s => tally[s.item] = (tally[s.item] || 0) + 1);
+            document.getElementById('historyTitle').innerText = "Stock Tally";
+            document.getElementById('historyPop').classList.remove('hidden');
+            document.getElementById('historyList').innerHTML = Object.entries(tally).map(([item, count]) => `
+                <div class="mgmt-item"><span>${item}</span><b class="qty-badge">${count} Sold</b></div>
+            `).join('') || "No sales.";
+        };
+
+        document.getElementById('closeHistoryBtn').onclick = () => document.getElementById('historyPop').classList.add('hidden');
+
+        // Dynamic Event Listeners
+        function attachDeleteListeners() {
+            document.querySelectorAll('.del-item').forEach(btn => {
+                btn.onclick = async () => {
+                    localDb.menu = localDb.menu.filter(i => i.n !== btn.dataset.name);
+                    await save();
+                };
+            });
+            document.querySelectorAll('.del-waiter').forEach(btn => {
+                btn.onclick = async () => {
+                    localDb.waiters = localDb.waiters.filter(w => w !== btn.dataset.name);
+                    await save();
+                };
+            });
+        }
+
+        function attachApproveListeners() {
+            document.querySelectorAll('.approve-btn').forEach(btn => {
+                btn.onclick = async () => {
+                    const price = parseInt(btn.dataset.price);
+                    const paid = prompt(`Total: Ksh ${price}\nEnter Amount Received:`);
+                    if(paid === null || isNaN(paid)) return;
+                    
+                    if(parseInt(paid) < price && !confirm("Underpaid. Proceed?")) return;
+                    
+                    const idx = localDb.pending.findIndex(o => o.id == btn.dataset.id);
+                    const completed = localDb.pending.splice(idx, 1)[0];
+                    localDb.sold.push({...completed, date: new Date().toLocaleString()});
+                    await save();
+                    if(parseInt(paid) > price) alert(`Change: Ksh ${paid - price}`);
+                };
+            });
+        }
+
+        // Search Listeners
+        document.getElementById('waiterSearch').oninput = refreshUI;
+        document.getElementById('mgmtSearch').oninput = refreshUI;
+        document.getElementById('adminOrderSearch').oninput = renderAdmin;
+
+    </script>
+</body>
+</html>
